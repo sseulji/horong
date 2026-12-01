@@ -12,7 +12,7 @@ const field = "h-12 w-full rounded-2xl border border-lavender/30 bg-white/5 px-4
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string; error?: string; notice?: string }> }) {
   const { mode, error, notice } = await searchParams;
   // 마켓 테스트 기간에는 가입을 사전 신청 흐름(/join)으로 일원화
-  if (MARKET_TEST && mode === "signup") redirect("/join");
+  if (MARKET_TEST) redirect("/join");
   const signup = mode === "signup";
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-7 py-10">

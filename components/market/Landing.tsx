@@ -15,7 +15,7 @@ const FAQ = [
   ["내 독서 기록은 공개되나요?", "독서 진도는 기본 비공개예요. 감상은 남길 때마다 나만 보기·친구·모든 독자 중에서 골라요."],
 ];
 
-export function Landing({ ctaHref, loggedIn }: { ctaHref: string; loggedIn: boolean }) {
+export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasEntry: boolean; canceled?: boolean }) {
   const primary = "inline-flex h-14 items-center justify-center rounded-full bg-flame px-7 text-[17px] font-bold text-white shadow-glow-flame";
   const secondary = "inline-flex h-14 items-center justify-center rounded-full border border-lavender/45 px-7 text-[17px] font-semibold text-ivory hover:bg-white/5";
 
@@ -26,11 +26,12 @@ export function Landing({ ctaHref, loggedIn }: { ctaHref: string; loggedIn: bool
         <nav aria-label="랜딩" className="flex items-center gap-1.5 md:gap-2">
           <a href="#how" className="hidden min-h-11 items-center px-3 text-[15px] text-ink-2 md:inline-flex">어떻게 쓰나요</a>
           <a href="#faq" className="hidden min-h-11 items-center px-3 text-[15px] text-ink-2 md:inline-flex">자주 묻는 질문</a>
-          <Link href={loggedIn ? "/join/done" : "/login"} className="inline-flex min-h-11 items-center px-3 text-sm text-ink-2">{loggedIn ? "내 신청" : "로그인"}</Link>
+          {hasEntry && <Link href="/join/done" className="inline-flex min-h-11 items-center px-3 text-sm text-ink-2">내 신청</Link>}
           <Link href={ctaHref} className="hidden min-h-11 items-center rounded-full bg-flame px-4 text-[15px] font-bold text-white md:inline-flex">출시 소식 받기</Link>
         </nav>
       </header>
 
+      {canceled && <p role="status" className="mx-auto max-w-6xl px-5 text-sm text-pink md:px-6">신청을 취소하고 남긴 정보를 삭제했어요.</p>}
       <section className="mx-auto flex max-w-6xl flex-col-reverse items-center gap-8 px-5 pb-14 pt-4 md:flex-row md:gap-12 md:px-6 md:pb-20 md:pt-12">
         <div className="flex min-w-0 flex-1 flex-col items-center gap-5 text-center md:items-start md:text-left">
           <span className="rounded-full bg-pink/15 px-3.5 py-2 text-sm font-bold text-pink">베타테스터 모집 중 · {LAUNCH}</span>

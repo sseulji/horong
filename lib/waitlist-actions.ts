@@ -1,46 +1,57 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient, requireUser } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 
-// ------------------------------------------------------------- 가입 (M02)
-const JoinSchema = z.object({
-  nickname: z.string().trim().min(1).max(24),
-  email: z.string().trim().email(),
-  password: z.string().min(6).max(72),
-  age: z.literal("on"),
-  privacy: z.literal("on"),
-  marketing: z.literal("on").optional(),
+/**
+ * 마켓 테스트 사전 신청 — 계정 없이 이름 + 이메일만.
+ * DB는 RPC(waitlist_*)로만 접근하고, 이어서 수정할 수 있는 편집 토큰은 httpOnly 쿠키에 둔다.
+ */
+const COOKIE = "horong_wl";
+const COOKIE_OPTS = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/", maxAge: 60 * 60 * 24 * 180 };
+
+async function readToken() {
+  const v = (await cookies()).get(COOKIE)?.value;
+  return v && /^[0-9a-f-]{36}$/i.test(v) ? v : null;
+}
+
+export type WaitlistEntry = {
+  name: string; email: string; mode: string | null; read_style: string | null;
+  use_intent: string | null; price_range: string | null; devices: string[];
+};
+
+export async function getWaitlistEntry(): Promise<WaitlistEntry | null> {
+  const token = await readToken();
+  if (!token) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("waitlist_get", { p_token: token });
+  return ((data as WaitlistEntry[] | null) ?? [])[0] ?? null;
+}
+
+// ------------------------------------------------- 1단계: 이름 + 이메일
+const StartSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  email: z.string().trim().email().max(254),
+  consent: z.literal("on"),
   source: z.string().max(60).optional(),
   want: z.enum(["beta", "notify"]).optional().catch(undefined),
 });
 
-export async function joinSignUp(_prev: { error?: string } | undefined, formData: FormData): Promise<{ error?: string }> {
-  const parsed = JoinSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "닉네임, 이메일, 6자 이상 비밀번호와 필수 동의를 확인해 주세요." };
-  const { nickname, email, password, marketing, source, want } = parsed.data;
+export async function startWaitlist(_prev: { error?: string } | undefined, formData: FormData): Promise<{ error?: string }> {
+  const parsed = StartSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "이름과 이메일, 필수 동의를 확인해 주세요." };
+  const { name, email, source, want } = parsed.data;
   const supabase = await createClient();
-  const origin = (await headers()).get("origin") ?? "https://horong.vercel.app";
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${origin}/auth/callback`,
-      data: { nickname, marketing_opt_in: Boolean(marketing), terms_agreed_at: new Date().toISOString(), source: source || null },
-    },
-  });
-  if (error) {
-    if (/registered|exists/i.test(error.message)) return { error: "이미 가입한 이메일이에요. 로그인해 주세요." };
-    return { error: "가입하지 못했어요. 잠시 후 다시 시도해 주세요." };
-  }
-  if (!data.session) redirect("/login?notice=" + encodeURIComponent("확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요"));
+  const { data, error } = await supabase.rpc("waitlist_start", { p_name: name, p_email: email, p_source: source || null });
+  if (error || !data) return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  (await cookies()).set(COOKIE, String(data), COOKIE_OPTS);
   redirect(want ? `/join/choose?want=${want}` : "/join/choose");
 }
 
-// ------------------------------------------------------- 참여 방식 (M03)
-const WaitlistSchema = z.object({
+// ------------------------------------------------- 2단계: 참여 방식 + 설문
+const UpdateSchema = z.object({
   mode: z.enum(["beta", "notify"]),
   read_style: z.enum(["paper", "ebook", "both"]).nullable(),
   use_intent: z.enum(["app_only", "app_light", "undecided"]).nullable(),
@@ -48,34 +59,28 @@ const WaitlistSchema = z.object({
   devices: z.array(z.enum(["ios", "android", "web"])).max(3),
 });
 
-export async function saveWaitlist(input: z.infer<typeof WaitlistSchema>): Promise<{ error?: string }> {
-  const parsed = WaitlistSchema.safeParse(input);
+export async function saveWaitlist(input: z.infer<typeof UpdateSchema>): Promise<{ error?: string }> {
+  const parsed = UpdateSchema.safeParse(input);
   if (!parsed.success) return { error: "참여 방식을 골라 주세요." };
-  const { supabase, user } = await requireUser();
-  const meta = (user.user_metadata ?? {}) as { marketing_opt_in?: boolean; terms_agreed_at?: string; source?: string };
-  const { data: existing } = await supabase.from("waitlist").select("marketing_opt_in, terms_agreed_at").eq("user_id", user.id).maybeSingle();
-  const row = {
-    user_id: user.id,
-    ...parsed.data,
-    devices: parsed.data.mode === "beta" ? parsed.data.devices : [],
-    marketing_opt_in: existing?.marketing_opt_in ?? Boolean(meta.marketing_opt_in),
-    terms_agreed_at: existing?.terms_agreed_at ?? meta.terms_agreed_at ?? new Date().toISOString(),
-    source: meta.source ?? null,
-  };
-  const { error } = await supabase.from("waitlist").upsert(row, { onConflict: "user_id" });
+  const token = await readToken();
+  if (!token) redirect("/join");
+  const d = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("waitlist_update", {
+    p_token: token, p_mode: d.mode, p_read: d.read_style, p_use: d.use_intent, p_price: d.price_range, p_devices: d.devices,
+  });
   if (error) return { error: "신청을 저장하지 못했어요. 다시 시도해 주세요." };
+  if (!data) redirect("/join"); // 토큰 만료(같은 이메일로 다른 기기에서 다시 신청한 경우 등)
   redirect("/join/done");
 }
 
-// --------------------------------------------------------- 완료 (M04)
-export async function setMarketing(on: boolean) {
-  const { supabase, user } = await requireUser();
-  await supabase.from("waitlist").update({ marketing_opt_in: on }).eq("user_id", user.id);
-  redirect("/join/done");
-}
-
+// ------------------------------------------------- 완료: 신청 취소
 export async function cancelWaitlist() {
-  const { supabase, user } = await requireUser();
-  await supabase.from("waitlist").delete().eq("user_id", user.id);
-  redirect("/join/choose?canceled=1");
+  const token = await readToken();
+  if (token) {
+    const supabase = await createClient();
+    await supabase.rpc("waitlist_cancel", { p_token: token });
+  }
+  (await cookies()).delete(COOKIE);
+  redirect("/?canceled=1");
 }

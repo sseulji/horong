@@ -1,26 +1,21 @@
 export const dynamic = "force-dynamic";
 
-import { requireUser } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { ChooseForm } from "@/components/market/ChooseForm";
+import { getWaitlistEntry } from "@/lib/waitlist-actions";
 
 export const metadata = { title: "참여 방식 선택" };
 
-export default async function ChoosePage({ searchParams }: { searchParams: Promise<{ want?: string; canceled?: string }> }) {
-  const { want, canceled } = await searchParams;
-  const { supabase, user } = await requireUser();
-  const { data: row } = await supabase.from("waitlist").select("mode, read_style, use_intent, price_range, devices").eq("user_id", user.id).maybeSingle();
-  const initialMode = (row?.mode ?? (want === "beta" || want === "notify" ? want : null)) as "beta" | "notify" | null;
+export default async function ChoosePage({ searchParams }: { searchParams: Promise<{ want?: string }> }) {
+  const { want } = await searchParams;
+  const entry = await getWaitlistEntry();
+  if (!entry) redirect(want ? `/join?want=${want}` : "/join");
+  const initialMode = (entry.mode ?? (want === "beta" || want === "notify" ? want : null)) as "beta" | "notify" | null;
   return (
     <ChooseForm
-      canceled={canceled === "1"}
-      initial={{
-        mode: initialMode,
-        read_style: row?.read_style ?? null,
-        use_intent: row?.use_intent ?? null,
-        price_range: row?.price_range ?? null,
-        devices: row?.devices ?? [],
-      }}
-      editing={Boolean(row)}
+      name={entry.name}
+      editing={Boolean(entry.mode)}
+      initial={{ mode: initialMode, read_style: entry.read_style, use_intent: entry.use_intent, price_range: entry.price_range, devices: entry.devices ?? [] }}
     />
   );
 }

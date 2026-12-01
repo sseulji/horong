@@ -18,7 +18,7 @@ export async function signIn(formData: FormData) {
   if (!parsed.success) redirect("/login?error=" + encodeURIComponent("이메일과 6자 이상 비밀번호를 확인해 주세요"));
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) redirect("/login?error=" + encodeURIComponent("로그인에 실패했어요. 이메일·비밀번호를 확인해 주세요"));
-  redirect(MARKET_TEST ? "/join/done" : "/home");
+  redirect(MARKET_TEST ? "/" : "/home");
 }
 
 export async function signUp(formData: FormData) {

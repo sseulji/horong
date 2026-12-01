@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
   // 마켓 테스트: 기존 앱 화면은 모두 잠그고 사전 신청 흐름으로 보낸다
   if (MARKET_TEST && LOCKED_PREFIXES.some((p) => path === p || path.startsWith(p + "/"))) {
     const to = request.nextUrl.clone();
-    to.pathname = data.user ? "/join/done" : "/";
+    to.pathname = "/";
     to.search = "";
     return NextResponse.redirect(to);
   }

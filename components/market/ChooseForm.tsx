@@ -27,7 +27,7 @@ function Chip({ on, label, onClick }: { on: boolean; label: string; onClick: () 
   );
 }
 
-export function ChooseForm({ initial, editing, canceled }: { initial: Answers; editing: boolean; canceled: boolean }) {
+export function ChooseForm({ initial, editing, name }: { initial: Answers; editing: boolean; name: string }) {
   const [a, setA] = useState<Answers>(initial);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -51,11 +51,10 @@ export function ChooseForm({ initial, editing, canceled }: { initial: Answers; e
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-[18px] px-5 pb-7 pt-3">
       <header className="flex items-center gap-2">
-        <BackLink href="/" label="소개로" />
-        <span className="flex-1 text-[13px] text-ink-3">{editing ? "참여 방식 바꾸기" : "2 / 2 · 참여 방식"}</span>
+        <BackLink href="/join" label="이름·이메일로" />
+        <span className="flex-1 text-[13px] text-ink-3">{editing ? "참여 방식 바꾸기" : "2 / 2"}</span>
       </header>
-      {canceled && <p role="status" className="rounded-xl bg-surface-1 px-3.5 py-2.5 text-sm text-pink">신청을 취소했어요. 다시 신청하려면 아래에서 골라 주세요.</p>}
-      <h1 className="text-2xl font-extrabold leading-snug tracking-[-0.03em]">호롱과 어떻게<br />함께할까요?</h1>
+      <h1 className="text-2xl font-extrabold leading-snug tracking-[-0.03em]">{name}님, 호롱과 어떻게<br />함께할까요?</h1>
 
       <div role="radiogroup" aria-label="참여 방식" className="flex flex-col gap-2.5">
         {OPTIONS.map((o) => {
