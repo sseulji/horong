@@ -2,6 +2,8 @@ import Link from "next/link";
 import { signIn, signUp } from "@/lib/actions";
 import { Horong } from "@/components/Horong";
 import { btnPrimary } from "@/components/ui";
+import { MARKET_TEST } from "@/lib/market";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "로그인" };
 
@@ -9,6 +11,8 @@ const field = "h-12 w-full rounded-2xl border border-lavender/30 bg-white/5 px-4
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ mode?: string; error?: string; notice?: string }> }) {
   const { mode, error, notice } = await searchParams;
+  // 마켓 테스트 기간에는 가입을 사전 신청 흐름(/join)으로 일원화
+  if (MARKET_TEST && mode === "signup") redirect("/join");
   const signup = mode === "signup";
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-7 py-10">
@@ -33,7 +37,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <button type="submit" className={`${btnPrimary} mt-2`}>{signup ? "가입하기" : "로그인"}</button>
       </form>
       <p className="text-center text-sm text-ink-2">
-        {signup ? <>이미 계정이 있나요? <Link href="/login" className="text-pink underline">로그인</Link></> : <>처음이신가요? <Link href="/login?mode=signup" className="text-pink underline">가입하기</Link></>}
+        {signup ? <>이미 계정이 있나요? <Link href="/login" className="text-pink underline">로그인</Link></> : <>처음이신가요? <Link href={MARKET_TEST ? "/join" : "/login?mode=signup"} className="text-pink underline">가입하기</Link></>}
       </p>
       <p className="text-center text-xs leading-relaxed text-ink-3">위치·연락처는 수집하지 않아요. 독서 진도는 기본 비공개예요.</p>
     </main>

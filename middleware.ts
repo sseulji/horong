@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCKED_PREFIXES, MARKET_TEST } from "@/lib/market";
 
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/setup"];
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/setup", "/join"];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -22,6 +23,14 @@ export async function middleware(request: NextRequest) {
 
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
+
+  // 마켓 테스트: 기존 앱 화면은 모두 잠그고 사전 신청 흐름으로 보낸다
+  if (MARKET_TEST && LOCKED_PREFIXES.some((p) => path === p || path.startsWith(p + "/"))) {
+    const to = request.nextUrl.clone();
+    to.pathname = data.user ? "/join/done" : "/";
+    to.search = "";
+    return NextResponse.redirect(to);
+  }
   const isPublic = PUBLIC_PATHS.some((p) => (p === "/" ? path === "/" : path.startsWith(p)));
   if (!data.user && !isPublic && !path.startsWith("/api")) {
     const to = request.nextUrl.clone();

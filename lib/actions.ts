@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient, requireUser } from "@/lib/supabase/server";
 import { EMOTIONS, HORONG_STATES } from "@/lib/constants";
+import { MARKET_TEST } from "@/lib/market";
 
 const uuid = z.string().uuid();
 const emotionIds = EMOTIONS.map((e) => e.id) as [string, ...string[]];
@@ -17,7 +18,7 @@ export async function signIn(formData: FormData) {
   if (!parsed.success) redirect("/login?error=" + encodeURIComponent("이메일과 6자 이상 비밀번호를 확인해 주세요"));
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) redirect("/login?error=" + encodeURIComponent("로그인에 실패했어요. 이메일·비밀번호를 확인해 주세요"));
-  redirect("/home");
+  redirect(MARKET_TEST ? "/join/done" : "/home");
 }
 
 export async function signUp(formData: FormData) {
