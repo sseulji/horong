@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+// Pretendard (OFL-1.1) — 직관적이고 깔끔한 UI 서체
+const pretendard = localFont({ src: "./fonts/PretendardVariable.woff2", weight: "45 920", display: "swap", variable: "--font-pretendard" });
 
 export const metadata: Metadata = {
   title: { default: "호롱 — 같은 문장에 멈춘 사람을 비추는 불", template: "%s · 호롱" },
@@ -10,13 +14,7 @@ export const viewport: Viewport = { themeColor: "#151326", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="ko" className={pretendard.variable}>
       <body className="min-h-dvh bg-night text-ivory">{children}</body>
     </html>
   );
