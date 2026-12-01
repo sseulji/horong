@@ -42,8 +42,8 @@ export function Landing({ ctaHref, loggedIn }: { ctaHref: string; loggedIn: bool
           </div>
         </div>
         <div className="flex flex-1 justify-center rounded-[32px] bg-[radial-gradient(60%_60%_at_50%_45%,rgba(104,100,199,0.4),rgba(21,19,38,0))] p-4 md:p-6">
-          <Horong state="idle" size={260} className="hidden md:inline-flex" />
-          <Horong state="idle" size={150} className="md:hidden" />
+          <span className="hidden md:block"><Horong state="idle" size={260} /></span>
+          <span className="md:hidden"><Horong state="idle" size={150} /></span>
         </div>
       </section>
 
