@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { cancelWaitlist, getWaitlistEntry } from "@/lib/waitlist-actions";
 import { Horong } from "@/components/Horong";
 import { ShareButton } from "@/components/market/ShareButton";
+import { LAUNCH_LABEL } from "@/lib/market";
 
 export const metadata = { title: "신청 완료" };
 
-const LAUNCH = process.env.NEXT_PUBLIC_LAUNCH_LABEL || "곧 출시";
+const LAUNCH = LAUNCH_LABEL;
 
 export default async function DonePage() {
   const entry = await getWaitlistEntry();

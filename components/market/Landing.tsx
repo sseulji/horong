@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Horong } from "@/components/Horong";
+import { LightShowcase } from "@/components/market/LightShowcase";
+import { LAUNCH_LABEL } from "@/lib/market";
 
-const LAUNCH = process.env.NEXT_PUBLIC_LAUNCH_LABEL || "곧 출시";
+const LAUNCH = `${LAUNCH_LABEL} 출시`;
 
 const STEPS = [
   { state: "remember" as const, title: "멈춘 장면을 기록해요", body: "구절을 옮기거나 장면을 한 줄로 설명하고, 그때의 감정을 골라요. 밑줄은 긋지 않아도 돼요." },
@@ -25,6 +27,7 @@ export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasE
         <span className="text-[22px] font-extrabold tracking-tight">호롱</span>
         <nav aria-label="랜딩" className="flex items-center gap-1.5 md:gap-2">
           <a href="#how" className="hidden min-h-11 items-center px-3 text-[15px] text-ink-2 md:inline-flex">어떻게 쓰나요</a>
+          <a href="#light" className="hidden min-h-11 items-center px-3 text-[15px] text-ink-2 md:inline-flex">스마트 독서등</a>
           <a href="#faq" className="hidden min-h-11 items-center px-3 text-[15px] text-ink-2 md:inline-flex">자주 묻는 질문</a>
           {hasEntry && <Link href="/join/done" className="inline-flex min-h-11 items-center px-3 text-sm text-ink-2">내 신청</Link>}
           <Link href={ctaHref} className="hidden min-h-11 items-center rounded-full bg-flame px-4 text-[15px] font-bold text-white md:inline-flex">출시 소식 받기</Link>
@@ -63,17 +66,7 @@ export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasE
         </div>
       </section>
 
-      <section className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:gap-10 md:px-6 md:py-14">
-        <div className="flex flex-1 justify-center gap-3 rounded-[28px] bg-surface-1 p-6 md:p-8">
-          <Horong state="focus" size={100} />
-          <Horong state="receive" size={100} />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <span className="text-sm font-bold text-blue">함께 준비 중 · 스마트 독서등</span>
-          <h2 className="text-2xl font-extrabold tracking-[-0.03em] md:text-4xl">휴대폰을 보지 않아도,<br />빛으로 알 수 있게</h2>
-          <p className="text-[15px] leading-relaxed text-ink-2 md:text-[17px]">책에 꽂는 클립형 독서등 ‘호롱의 빛’. 질문이 오면 작게 밝아지고, 집중 모드에선 조용히 조명만 켜 둬요. 앱만으로도 모든 기능을 쓸 수 있어요.</p>
-        </div>
-      </section>
+      <LightShowcase ctaHref={ctaHref} />
 
       <section className="mx-auto max-w-6xl px-5 py-6 md:px-6">
         <div className="flex flex-col gap-2 rounded-[20px] bg-surface-1 p-5">
