@@ -19,10 +19,9 @@ const FAQ = [
 
 export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasEntry: boolean; canceled?: boolean }) {
   const primary = "inline-flex h-14 items-center justify-center rounded-full bg-flame px-7 text-[17px] font-bold text-white shadow-glow-flame";
-  const secondary = "inline-flex h-14 items-center justify-center rounded-full border border-lavender/45 px-7 text-[17px] font-semibold text-ivory hover:bg-white/5";
 
   return (
-    <div className="min-h-dvh bg-night pb-40 text-ivory md:pb-0">
+    <div className="min-h-dvh bg-night pb-28 text-ivory md:pb-0">
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 md:px-6 md:py-5">
         <span className="text-[22px] font-extrabold tracking-tight">호롱</span>
         <nav aria-label="랜딩" className="flex items-center gap-1.5 md:gap-2">
@@ -42,7 +41,6 @@ export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasE
           <p className="max-w-xl text-[15px] leading-relaxed text-ink-2 md:text-[19px]">모임에 나가지 않아도, 말을 걸지 않아도, 책에 흔적을 남기지 않아도. 내가 멈춘 장면에 머물렀던 다른 독자의 감정과 질문을 발견하고, 각자의 속도로 함께 읽어요.</p>
           <div className="hidden flex-wrap gap-2.5 md:flex">
             <Link href={`${ctaHref}${ctaHref.includes("?") ? "&" : "?"}want=notify`} className={primary}>출시 소식 받기</Link>
-            <Link href={`${ctaHref}${ctaHref.includes("?") ? "&" : "?"}want=beta`} className={secondary}>베타테스터 신청하기</Link>
           </div>
         </div>
         <div className="flex flex-1 justify-center rounded-[32px] bg-[radial-gradient(60%_60%_at_50%_45%,rgba(104,100,199,0.4),rgba(21,19,38,0))] p-4 md:p-6">
@@ -94,7 +92,6 @@ export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasE
           <h2 className="text-4xl font-extrabold tracking-[-0.03em]">호롱의 첫 불빛을 함께 켜 주세요</h2>
           <div className="flex flex-wrap justify-center gap-2.5">
             <Link href={`${ctaHref}${ctaHref.includes("?") ? "&" : "?"}want=notify`} className={primary}>출시 소식 받기</Link>
-            <Link href={`${ctaHref}${ctaHref.includes("?") ? "&" : "?"}want=beta`} className={secondary}>베타테스터 신청하기</Link>
           </div>
         </div>
       </section>
@@ -107,7 +104,6 @@ export function Landing({ ctaHref, hasEntry, canceled }: { ctaHref: string; hasE
       {/* 모바일 하단 고정 CTA */}
       <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 bg-gradient-to-b from-night/0 via-night to-night px-5 pb-7 pt-5 md:hidden">
         <Link href={`${ctaHref}${ctaHref.includes("?") ? "&" : "?"}want=notify`} className={`${primary} h-[54px] text-base`}>출시 소식 받기</Link>
-        <Link href={`${ctaHref}${ctaHref.includes("?") ? "&" : "?"}want=beta`} className={`${secondary} h-12 text-[15px]`}>베타테스터 신청하기</Link>
       </div>
     </div>
   );
