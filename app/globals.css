@@ -4,19 +4,19 @@
    HORONG Design Tokens (canvas: 02 Design Tokens)
    --------------------------------------------------------------- */
 @theme {
-  --color-night: #151326;
-  --color-night-deep: #100e1e;
-  --color-surface-1: #1d1a36;
-  --color-surface-2: #26224a;
-  --color-track: #3a3566;
-  --color-flame: #6864c7;
-  --color-blue: #86b9ff;
-  --color-lavender: #a9a3ef;
-  --color-pink: #e0b8f2;
-  --color-ivory: #f3e8e5;
-  --color-ink-2: #c9c4e8;
-  --color-ink-3: #a39fc9;
-  --color-danger: #ffa3b5;
+  --color-night: var(--hr-night, #151326);
+  --color-night-deep: var(--hr-night-deep, #100e1e);
+  --color-surface-1: var(--hr-surface-1, #1d1a36);
+  --color-surface-2: var(--hr-surface-2, #26224a);
+  --color-track: var(--hr-track, #3a3566);
+  --color-flame: var(--hr-flame, #6864c7);
+  --color-blue: var(--hr-blue, #86b9ff);
+  --color-lavender: var(--hr-lavender, #a9a3ef);
+  --color-pink: var(--hr-pink, #e0b8f2);
+  --color-ivory: var(--hr-ivory, #f3e8e5);
+  --color-ink-2: var(--hr-ink-2, #c9c4e8);
+  --color-ink-3: var(--hr-ink-3, #a39fc9);
+  --color-danger: var(--hr-danger, #ffa3b5);
 
   --font-serif: var(--font-pretendard), "Pretendard", system-ui, sans-serif;
   --font-sans: var(--font-pretendard), "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
@@ -27,6 +27,11 @@
   --shadow-glow-flame: 0 0 24px rgb(104 100 199 / 0.5);
   --shadow-glow-blue: 0 0 28px rgb(134 185 255 / 0.28);
   --shadow-glow-pink: 0 0 28px rgb(224 184 242 / 0.3);
+  --color-violet: #7954d8;
+  --color-night-violet: #32224f;
+  --color-soft-glow: #dcd2fa;
+  --color-paper: #fbf8f3;
+  --color-ink: #17151b;
 }
 
 :root { color-scheme: dark; }
@@ -61,3 +66,54 @@ html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, ht
 }
 
 .sr-only-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------------------------------------------------------------
+   HORONG App · Glass UI (canvas 07) — Horong Violet · Night Violet · Soft Glow · Warm Paper · Ink
+   .hr-app 안쪽에서만 적용 → 사전신청 랜딩은 기존 디자인 유지
+   --------------------------------------------------------------- */
+.hr-app {
+  --hr-night: #fbf8f3; --hr-night-deep: #f3eefb; --hr-surface-1: rgb(255 255 255 / 0.66); --hr-surface-2: #ffffff;
+  --hr-track: rgb(121 84 216 / 0.14); --hr-flame: #7954d8; --hr-blue: #5f3eb8; --hr-lavender: #7954d8; --hr-pink: #5f3eb8;
+  --hr-ivory: #17151b; --hr-ink-2: rgb(23 21 27 / 0.72); --hr-ink-3: rgb(23 21 27 / 0.5); --hr-danger: #d64561;
+  --card: rgb(255 255 255 / 0.66); --solid: #ffffff; --solid-2: #f4f0fb; --line-c: rgb(121 84 216 / 0.12); --hl: rgb(255 255 255 / 0.92);
+  --shadow: 0 8px 28px rgb(50 34 79 / 0.1); --tab: rgb(255 255 255 / 0.62); --logo: #7954d8;
+  --wash: radial-gradient(90% 45% at 0% 0%, rgb(220 210 250 / 0.9), rgb(220 210 250 / 0) 70%), radial-gradient(80% 40% at 100% 40%, rgb(220 210 250 / 0.55), rgb(220 210 250 / 0) 70%), radial-gradient(90% 45% at 20% 100%, rgb(121 84 216 / 0.14), rgb(121 84 216 / 0) 70%), #fbf8f3;
+  color-scheme: light; color: var(--hr-ivory); background: var(--wash) fixed; min-height: 100dvh;
+}
+.hr-app[data-theme="dark"] { --hr-night: #17151b; --hr-night-deep: #110f15; --hr-surface-1: rgb(220 210 250 / 0.07); --hr-surface-2: #221c30;
+  --hr-track: rgb(121 84 216 / 0.3); --hr-flame: #7954d8; --hr-blue: #b9a3f2; --hr-lavender: #9c80e8; --hr-pink: #dcd2fa;
+  --hr-ivory: #fbf8f3; --hr-ink-2: rgb(251 248 243 / 0.8); --hr-ink-3: rgb(251 248 243 / 0.55); --hr-danger: #ffa3b5;
+  --card: rgb(220 210 250 / 0.07); --solid: #221c30; --solid-2: #2e2642; --line-c: rgb(220 210 250 / 0.12); --hl: rgb(220 210 250 / 0.14);
+  --shadow: 0 8px 28px rgb(0 0 0 / 0.38); --tab: rgb(50 34 79 / 0.62); --logo: #c9b8f6;
+  --wash: radial-gradient(90% 45% at 0% 0%, rgb(121 84 216 / 0.42), rgb(121 84 216 / 0) 70%), radial-gradient(80% 40% at 100% 40%, rgb(50 34 79 / 0.9), rgb(50 34 79 / 0) 70%), radial-gradient(90% 45% at 20% 100%, rgb(121 84 216 / 0.22), rgb(121 84 216 / 0) 70%), #17151b;
+  color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  .hr-app[data-theme="system"] { --hr-night: #17151b; --hr-night-deep: #110f15; --hr-surface-1: rgb(220 210 250 / 0.07); --hr-surface-2: #221c30;
+    --hr-track: rgb(121 84 216 / 0.3); --hr-flame: #7954d8; --hr-blue: #b9a3f2; --hr-lavender: #9c80e8; --hr-pink: #dcd2fa;
+    --hr-ivory: #fbf8f3; --hr-ink-2: rgb(251 248 243 / 0.8); --hr-ink-3: rgb(251 248 243 / 0.55); --hr-danger: #ffa3b5;
+    --card: rgb(220 210 250 / 0.07); --solid: #221c30; --solid-2: #2e2642; --line-c: rgb(220 210 250 / 0.12); --hl: rgb(220 210 250 / 0.14);
+    --shadow: 0 8px 28px rgb(0 0 0 / 0.38); --tab: rgb(50 34 79 / 0.62); --logo: #c9b8f6;
+    --wash: radial-gradient(90% 45% at 0% 0%, rgb(121 84 216 / 0.42), rgb(121 84 216 / 0) 70%), radial-gradient(80% 40% at 100% 40%, rgb(50 34 79 / 0.9), rgb(50 34 79 / 0) 70%), radial-gradient(90% 45% at 20% 100%, rgb(121 84 216 / 0.22), rgb(121 84 216 / 0) 70%), #17151b;
+    color-scheme: dark; }
+}
+.hr-app .glass, .hr-app .g-card { background: var(--card); border: 1px solid var(--line-c); backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); box-shadow: inset 0 1px 0 var(--hl), var(--shadow); }
+.hr-app .line { border-color: var(--line-c); }
+.hr-app .g-solid { background: var(--solid); border: 1px solid var(--line-c); box-shadow: 0 -6px 30px rgb(23 21 27 / 0.18); }
+.hr-app .g-soft { background: var(--solid-2); }
+.hr-app .g-btn { background: linear-gradient(135deg, #8c6ae2, #7954d8); color: #fff; box-shadow: 0 8px 22px rgb(121 84 216 / 0.32), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.hr-app .g-btn:disabled { background: var(--hr-track); color: var(--hr-ink-3); box-shadow: none; }
+.hr-app .g-tab { background: var(--tab); border: 1px solid var(--line-c); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); box-shadow: 0 8px 28px rgb(50 34 79 / 0.14); }
+.hr-app .g-seg { background: var(--hr-track); border-radius: 999px; padding: 4px; }
+.hr-app .g-seg > * { border-radius: 999px; }
+.hr-app .g-seg > [aria-current="page"], .hr-app .g-seg > [aria-selected="true"], .hr-app .g-seg > [aria-pressed="true"] { background: var(--solid); color: var(--hr-ivory); font-weight: 700; box-shadow: 0 2px 8px rgb(50 34 79 / 0.12); }
+.hr-app .hr-logo { color: var(--logo); }
+.hr-app input, .hr-app textarea, .hr-app select { color: var(--hr-ivory); }
+.hr-app input::placeholder, .hr-app textarea::placeholder { color: var(--hr-ink-3); }
+.hr-app .no-scrollbar { scrollbar-width: none; } .hr-app .no-scrollbar::-webkit-scrollbar { display: none; }
+.hr-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+.hr-range::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; background: var(--track-bg); box-shadow: inset 0 0 0 1px rgb(23 21 27 / 0.08); }
+.hr-range::-moz-range-track { height: 12px; border-radius: 999px; background: var(--track-bg); }
+.hr-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -7px; border-radius: 50%; background: var(--thumb); border: 3px solid #fff; box-shadow: 0 2px 8px rgb(23 21 27 / 0.3), 0 0 14px var(--thumb); }
+.hr-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--thumb); border: 3px solid #fff; }
+@keyframes hr-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18px, -14px) scale(1.08); } }
+.hr-drift { animation: hr-drift 14s ease-in-out infinite; }

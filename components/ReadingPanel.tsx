@@ -62,12 +62,12 @@ export function ReadingPanel({ book, scenes, initialScene, sceneNoteCount, sessi
   return (
     <main className={`mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pb-7 pt-4 ${focus ? "bg-night-deep" : ""}`}>
       <header className="flex items-center gap-2">
-        <BackLink href="/home" label="홈으로" />
+        <BackLink href={`/books/${book.id}`} label="책 정보로" />
         <div className="flex flex-1 flex-col">
           <span className="font-serif text-[17px]">{book.title}</span>
           <span className="text-xs text-ink-3">{book.author} · 종이책과 함께</span>
         </div>
-        <Link href="/device" className="text-xs" style={{ color: status.connected ? (focus ? "#A39FC9" : "#86B9FF") : "#A39FC9" }}>
+        <Link href="/device" className="text-xs" style={{ color: status.connected ? (focus ? "var(--hr-ink-3)" : "#7954D8") : "var(--hr-ink-3)" }}>
           {status.connected ? (focus ? "독서등 · 알림 억제" : "독서등 · 독서 조명") : "독서등 없음"}
         </Link>
       </header>
@@ -78,16 +78,16 @@ export function ReadingPanel({ book, scenes, initialScene, sceneNoteCount, sessi
       </div>
 
       <section aria-label="현재 독서 위치" className="glass flex items-center gap-3 rounded-[20px] px-4 py-3.5">
-        <button type="button" onClick={() => move(-1)} disabled={scene <= 1} aria-label="이전 장면" className="size-11 rounded-full border border-lavender/35 text-lg disabled:opacity-40">−</button>
+        <button type="button" onClick={() => move(-1)} disabled={scene <= 1} aria-label="이전 장면" className="size-11 rounded-full border border-flame/25 text-lg disabled:opacity-40">−</button>
         <div className="flex-1 text-center">
           <p className="text-xs tracking-[0.14em] text-lavender">SCENE {String(scene).padStart(2, "0")} / {total}</p>
           <p className="mt-0.5 font-serif text-[17px]">{name}</p>
         </div>
-        <button type="button" onClick={() => move(1)} disabled={scene >= total} aria-label="다음 장면" className="size-11 rounded-full border border-lavender/35 text-lg disabled:opacity-40">+</button>
+        <button type="button" onClick={() => move(1)} disabled={scene >= total} aria-label="다음 장면" className="size-11 rounded-full border border-flame/25 text-lg disabled:opacity-40">+</button>
       </section>
 
       <div className="grid grid-cols-3 gap-2.5">
-        <Link href={`/read/${book.id}/record?scene=${scene}`} className="flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-[18px] bg-flame text-[13px] font-semibold text-white">
+        <Link href={`/read/${book.id}/record?scene=${scene}`} className="flex h-[76px] flex-col items-center justify-center gap-1.5 g-btn rounded-[18px] text-[13px] font-semibold text-white">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>구절 기록
         </Link>
         <Link href={`/books/${book.id}/scenes/${scene}`} className="glass flex h-[76px] flex-col items-center justify-center gap-1.5 rounded-[18px] text-[13px]">
@@ -100,8 +100,8 @@ export function ReadingPanel({ book, scenes, initialScene, sceneNoteCount, sessi
 
       <div className="flex gap-2.5">
         <button type="button" role="switch" aria-checked={focus} onClick={toggleFocus}
-          className={`h-[52px] flex-1 rounded-full border border-lavender/35 text-sm font-medium ${focus ? "bg-track" : ""}`}>집중 모드 {focus ? "켜짐" : "꺼짐"}</button>
-        <button type="button" onClick={finish} className="h-[52px] flex-1 rounded-full bg-ivory text-sm font-semibold text-night">독서 마무리</button>
+          className={`h-[52px] flex-1 rounded-full border border-flame/25 text-sm font-medium ${focus ? "bg-track" : ""}`}>집중 모드 {focus ? "켜짐" : "꺼짐"}</button>
+        <button type="button" onClick={finish} className="h-[52px] flex-1 rounded-full g-btn text-sm font-semibold">독서 마무리</button>
       </div>
     </main>
   );

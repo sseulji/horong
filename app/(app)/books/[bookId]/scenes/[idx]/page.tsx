@@ -77,10 +77,10 @@ export default async function ScenePage({ params, searchParams }: { params: Prom
       </p>
 
       <div role="group" aria-label="감정으로 거르기" className="flex gap-2 overflow-x-auto pb-1">
-        <Link href={q("e")} aria-current={!emotion ? "true" : undefined} className={`flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] ${!emotion ? "border-lavender bg-lavender text-night" : "border-lavender/35"}`}>전체</Link>
+        <Link href={q("e")} aria-current={!emotion ? "true" : undefined} className={`flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] ${!emotion ? "g-btn border-transparent font-bold" : "border-flame/25"}`}>전체</Link>
         {EMOTIONS.map((e) => (
           <Link key={e.id} href={q("e", e.id)} aria-current={emotion === e.id ? "true" : undefined}
-            className={`flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] ${emotion === e.id ? "border-lavender bg-lavender text-night" : "border-lavender/35"}`}>{e.label}</Link>
+            className={`flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px] ${emotion === e.id ? "g-btn border-transparent font-bold" : "border-flame/25"}`}>{e.label}</Link>
         ))}
       </div>
 

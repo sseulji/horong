@@ -2,88 +2,96 @@ import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { addBook } from "@/lib/actions";
 import { searchBooks } from "@/lib/books";
-import { BookCover, SectionTitle } from "@/components/ui";
+import { Cover, CoverFill, Kicker } from "@/components/v2/Brand";
 
-export const metadata = { title: "발견" };
+export const metadata = { title: "서가" };
 
 type DbBook = { id: string; title: string; author: string; published_year: number | null; cover_url: string | null; isbn13: string | null };
 
-export default async function DiscoverPage({ searchParams }: { searchParams: Promise<{ q?: string; error?: string }> }) {
+export default async function ShelfPage({ searchParams }: { searchParams: Promise<{ q?: string; error?: string }> }) {
   const { q = "", error } = await searchParams;
   const { supabase, user } = await requireUser();
   const term = q.trim();
+  const safe = term.replace(/[%,()]/g, "");
 
-  const dbQuery = supabase.from("books").select("id, title, author, published_year, cover_url, isbn13").limit(10);
-  const { data: dbBooks } = term
-    ? /^[0-9-]{10,17}$/.test(term)
-      ? await dbQuery.eq("isbn13", term.replace(/-/g, ""))
-      : await dbQuery.or(`title.ilike.%${term.replace(/[%,()]/g, "")}%,author.ilike.%${term.replace(/[%,()]/g, "")}%`)
-    : await dbQuery.eq("source", "seed");
-  const ext = term ? await searchBooks(term) : null;
-  const external = ext?.hits ?? [];
-  const { data: mine } = await supabase.from("user_books").select("book_id, current_scene, books(title)").eq("user_id", user.id).neq("status", "done");
+  const [{ data: shelf }, { data: mine }, { data: counts }] = await Promise.all([
+    term
+      ? /^[0-9-]{10,17}$/.test(term)
+        ? supabase.from("books").select("id, title, author, published_year, cover_url, isbn13").eq("isbn13", term.replace(/-/g, "")).limit(12)
+        : supabase.from("books").select("id, title, author, published_year, cover_url, isbn13").or(`title.ilike.%${safe}%,author.ilike.%${safe}%`).limit(12)
+      : supabase.from("books").select("id, title, author, published_year, cover_url, isbn13").eq("is_public_domain", true).order("published_year").limit(12),
+    supabase.from("user_books").select("book_id").eq("user_id", user.id),
+    supabase.from("user_books").select("book_id").neq("status", "done"),
+  ]);
   const owned = new Set((mine ?? []).map((m) => m.book_id));
+  const readers = new Map<string, number>();
+  (counts ?? []).forEach((c) => readers.set(c.book_id, (readers.get(c.book_id) ?? 0) + 1));
+  const books = (shelf ?? []) as DbBook[];
+  const featured = !term ? books.slice().sort((a, b) => (readers.get(b.id) ?? 0) - (readers.get(a.id) ?? 0))[0] : null;
+  const ext = term ? await searchBooks(term) : null;
 
   return (
-    <main className="flex flex-col gap-6 px-5 pb-8 pt-5">
-      <h1 className="font-serif text-3xl font-bold">발견</h1>
-      {error && <p role="alert" className="rounded-2xl border border-danger/50 px-4 py-3 text-sm text-danger">책을 추가하지 못했어요. 다시 시도해 주세요.</p>}
+    <main className="flex flex-col gap-4 px-[18px] pt-3.5">
+      <header className="flex h-12 items-center">
+        <div className="flex flex-1 flex-col"><h1 className="text-[18px] font-extrabold">호롱 서가</h1><span className="text-[11px] text-ink-3">저작권 만료 작품 · 무료</span></div>
+      </header>
+      {error && <p role="alert" className="text-sm text-danger">책을 담지 못했어요. 다시 시도해 주세요.</p>}
 
-      <form role="search" className="glass flex h-12 items-center gap-2.5 rounded-2xl px-4">
+      <form role="search" className="glass flex h-12 items-center gap-2.5 rounded-full pl-4 pr-1.5">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className="text-ink-3"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
         <label htmlFor="dq" className="sr-only-input">도서 검색</label>
-        <input id="dq" name="q" defaultValue={q} placeholder="제목, 저자, ISBN으로 국내 도서 검색" className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8F8AB8]" />
-        <button className="min-h-10 rounded-full bg-flame px-4 text-sm font-semibold text-white">검색</button>
+        <input id="dq" name="q" defaultValue={q} placeholder="제목, 저자, ISBN으로 찾기" className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+        <button className="g-btn h-9 rounded-full px-4 text-[13px] font-bold">검색</button>
       </form>
 
-      {!!mine?.length && !term && (
-        <section aria-labelledby="h-scenes" className="flex flex-col gap-3">
-          <SectionTitle id="h-scenes">읽고 있는 책의 장면별 감상</SectionTitle>
-          {mine.map((m) => (
-            <Link key={m.book_id} href={`/books/${m.book_id}/scenes/${m.current_scene ?? 1}`} className="flex items-center justify-between rounded-[18px] border line px-4 py-3.5 text-sm">
-              <span className="font-serif text-base">{(m.books as unknown as { title: string }).title}</span>
-              <span className="text-xs text-blue">장면 {m.current_scene ?? 1}의 마음 보기 ›</span>
-            </Link>
-          ))}
+      {featured && (
+        <section className="flex flex-col gap-2">
+          <Kicker>이번 주 함께 읽기</Kicker>
+          <div className="glass flex flex-col gap-3 rounded-[22px] p-3.5">
+            <div className="flex items-center gap-3.5">
+              <Cover title={featured.title} author={featured.author} url={featured.cover_url} width={64} />
+              <div className="flex flex-col gap-1">
+                <span className="text-base font-extrabold">{featured.title}</span>
+                <span className="text-[11px] text-ink-3">{featured.author}{featured.published_year ? ` · ${featured.published_year}` : ""}</span>
+                <span className="text-[11px] font-bold text-flame">● 지금 {readers.get(featured.id) ?? 0}명이 읽는 중</span>
+              </div>
+            </div>
+            <Link href={`/books/${featured.id}`} className="g-btn flex h-11 items-center justify-center rounded-[16px] text-sm font-bold">읽으러 가기</Link>
+          </div>
         </section>
       )}
 
-      <section aria-labelledby="h-db" className="flex flex-col gap-3">
-        <SectionTitle id="h-db">{term ? "호롱에 있는 책" : "함께 읽기 좋은 퍼블릭 도메인 단편"}</SectionTitle>
-        {(dbBooks as DbBook[] | null)?.map((b) => (
-          <div key={b.id} className="flex items-center gap-3.5 rounded-[18px] border line p-3">
-            <BookCover title={b.title} url={b.cover_url} className="w-12 h-16" />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="font-serif text-base">{b.title}</span>
-              <span className="text-xs text-ink-3">{b.author}{b.published_year ? ` · ${b.published_year}` : ""}</span>
-            </div>
-            {owned.has(b.id) ? (
-              <Link href={`/read/${b.id}`} className="text-xs text-blue">읽는 중 ›</Link>
-            ) : (
-              <form action={addBook}><input type="hidden" name="bookId" value={b.id} /><button className="min-h-10 rounded-full border border-lavender/35 px-3.5 text-[13px]">서재에 담기</button></form>
-            )}
-          </div>
-        ))}
-        {term && !dbBooks?.length && <p className="text-sm text-ink-3">호롱에 아직 없는 책이에요.</p>}
+      <section className="flex flex-col gap-2.5">
+        <Kicker right={term ? `${books.length}권` : "만료 · 무료"}>{term ? "호롱에 있는 책" : "책 카드"}</Kicker>
+        <div className="grid grid-cols-3 gap-x-3 gap-y-4">
+          {books.map((b) => (
+            <Link key={b.id} href={`/books/${b.id}`} className="flex flex-col gap-1">
+              <CoverFill title={b.title} author={b.author} url={b.cover_url} />
+              <span className="mt-1 truncate text-[13px] font-bold">{b.title}</span>
+              <span className="truncate text-[11px] text-ink-3">{b.author} · {owned.has(b.id) ? "내 서재" : `${readers.get(b.id) ?? 0}명 읽는 중`}</span>
+            </Link>
+          ))}
+        </div>
+        {term && !books.length && <p className="text-sm text-ink-3">호롱에 아직 없는 책이에요.</p>}
       </section>
 
       {term && (
-        <section aria-labelledby="h-ol" className="flex flex-col gap-3">
-          <SectionTitle id="h-ol">더 많은 책</SectionTitle>
-          {external.map((b) => (
-            <form key={b.externalId} action={addBook} className="flex items-center gap-3.5 rounded-[18px] border line p-3">
-              <BookCover title={b.title} url={b.coverUrl} className="w-12 h-16" />
+        <section className="flex flex-col gap-2.5">
+          <Kicker>더 많은 책</Kicker>
+          {(ext?.hits ?? []).map((b) => (
+            <form key={b.externalId} action={addBook} className="glass flex items-center gap-3 rounded-[22px] p-3">
+              <Cover title={b.title} author={b.author} url={b.coverUrl} width={40} />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-serif text-base">{b.title}</span>
-                <span className="truncate text-xs text-ink-3">{b.author}{b.publisher ? ` · ${b.publisher}` : ""}{b.year ? ` · ${b.year}` : ""}</span>
-                {b.isbn13 && <span className="truncate text-[11px] text-ink-3">ISBN {b.isbn13}</span>}
+                <span className="truncate text-sm font-bold">{b.title}</span>
+                <span className="truncate text-[11px] text-ink-3">{b.author}{b.publisher ? ` · ${b.publisher}` : ""}{b.year ? ` · ${b.year}` : ""}</span>
               </div>
               {(["title", "author", "externalId", "isbn13", "coverUrl", "publisher", "source"] as const).map((k) => <input key={k} type="hidden" name={k} value={b[k] ?? ""} />)}
               <input type="hidden" name="year" value={b.year ?? ""} />
-              <button className="min-h-10 shrink-0 rounded-full border border-lavender/35 px-3.5 text-[13px]">담기</button>
+              <button className="g-btn h-9 shrink-0 rounded-full px-3.5 text-xs font-bold">담기</button>
             </form>
           ))}
-          {!external.length && <p className="text-sm text-ink-3">검색 결과가 없거나 외부 검색에 연결할 수 없어요.</p>}
-          {ext && <p className="text-xs text-ink-3">{ext.attribution}</p>}
+          {!ext?.hits?.length && <p className="text-sm text-ink-3">검색 결과가 없거나 외부 검색에 연결할 수 없어요.</p>}
+          {ext && <p className="text-[11px] text-ink-3">{ext.attribution}</p>}
         </section>
       )}
     </main>

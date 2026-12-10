@@ -17,25 +17,32 @@ export function useDevice() {
 }
 
 const TABS = [
-  { href: "/home", label: "홈", match: ["/home", "/resume", "/read"], d: "M12 3c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7zM6 21h12" },
-  { href: "/discover", label: "발견", match: ["/discover", "/books"], d: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" },
-  { href: "/connect", label: "연결", match: ["/connect", "/chat"], d: "M7 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9.5 10.5l5 3" },
-  { href: "/library", label: "MY", match: ["/library", "/settings", "/device"], d: "M5 4h5v16H5zM12 4h3v16h-3zM17 5l3 .6-2.6 14.6-3-.6" },
+  { href: "/home", label: "오늘", match: ["/home", "/resume"], d: "M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z" },
+  { href: "/discover", label: "서가", match: ["/discover"], d: "M5 4h4v16H5zM11 4h3v16h-3zM16.5 5l3 .6-2.6 14.6-3-.6" },
+  { href: "/connect", label: "불빛", match: ["/connect"], d: "M12 3c1.2 3.4 4.8 4.6 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-2.4 1.2-3.6 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-4.8 0-8z" },
+  { href: "/settings", label: "내 호롱", match: ["/settings", "/library", "/device"], d: "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5" },
 ];
+
+// ------------------------------------------------------------ theme context
+export type ThemeMode = "system" | "light" | "dark";
+const ThemeCtx = createContext<{ theme: ThemeMode; setTheme: (t: ThemeMode) => void }>({ theme: "system", setTheme: () => {} });
+export function useTheme() { return useContext(ThemeCtx); }
 
 const NOTI_TEXT: Record<string, string> = {
   comment: "내 감상에 답글이 도착했어요",
   question: "머물렀던 장면에 새 질문이 도착했어요",
   reaction: "누군가 내 감상에 공감했어요",
   chat_request: "같은 장면의 독자가 30분 대화를 요청했어요",
+  light: "친구가 불빛을 보냈어요",
+  letter: "친구에게서 편지가 도착했어요",
   chat_open: "대화 요청이 수락됐어요",
   friend_request: "새 친구 요청이 있어요",
 };
 
 export function AppShell({
-  children, userId, reduceMotion, lightNotifications, device: initial,
+  children, userId, reduceMotion, lightNotifications, device: initial, theme: initialTheme = "system",
 }: {
-  children: React.ReactNode; userId: string; reduceMotion: boolean; lightNotifications: boolean;
+  children: React.ReactNode; userId: string; reduceMotion: boolean; lightNotifications: boolean; theme?: ThemeMode;
   device: { connected: boolean; brightness: number; focusMode: boolean; lightState: string } | null;
 }) {
   const pathname = usePathname();
@@ -50,6 +57,11 @@ export function AppShell({
   const [status, setStatus] = useState(device.getDeviceStatus());
   const [lastEvent, setLastEvent] = useState("");
   const [toast, setToast] = useState<{ text: string; href: string } | null>(null);
+  const [theme, setThemeState] = useState<ThemeMode>(initialTheme);
+  useEffect(() => {
+    try { const t = localStorage.getItem("hr-theme"); if (t === "light" || t === "dark" || t === "system") setThemeState(t); } catch {}
+  }, []);
+  const setTheme = (t: ThemeMode) => { setThemeState(t); try { localStorage.setItem("hr-theme", t); } catch {} };
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = String(reduceMotion);
@@ -64,7 +76,7 @@ export function AppShell({
       .channel(`notifications:${userId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, (payload) => {
         const n = payload.new as { kind: string; book_id: string | null; scene_idx: number | null; ref_id: string | null };
-        const href = n.kind === "chat_request" || n.kind === "friend_request" ? "/connect" : n.kind === "chat_open" && n.ref_id ? `/chat/${n.ref_id}` : n.book_id ? `/resume/${n.book_id}` : "/home";
+        const href = n.kind === "chat_request" || n.kind === "friend_request" || n.kind === "light" || n.kind === "letter" ? "/connect" : n.kind === "chat_open" && n.ref_id ? `/chat/${n.ref_id}` : n.book_id ? `/resume/${n.book_id}` : "/home";
         setToast({ text: NOTI_TEXT[n.kind] ?? "새로운 이야기가 도착했어요", href });
         if (lightNotifications) device.signal(n.kind === "question" ? "question_arrived" : n.kind === "chat_open" ? "connected_reader" : "opinion_arrived");
         router.refresh();
@@ -80,34 +92,36 @@ export function AppShell({
   }, [toast]);
 
   const ctx = useMemo(() => ({ device, status, lastEvent }), [device, status, lastEvent]);
-  const immersive = pathname.startsWith("/read") || pathname.startsWith("/chat");
+  const themeCtx = useMemo(() => ({ theme, setTheme }), [theme]);
+  const immersive = pathname.startsWith("/read") || pathname.startsWith("/chat") || pathname.startsWith("/books") || pathname.startsWith("/device");
 
   return (
+    <ThemeCtx.Provider value={themeCtx}>
     <Ctx.Provider value={ctx}>
-      <div className="md:flex md:min-h-dvh">
-        <nav aria-label="주요 메뉴" className={`${immersive ? "hidden md:flex" : "flex"} fixed inset-x-0 bottom-0 z-20 grid-cols-4 border-t line bg-night/95 px-3 pb-5 pt-2 backdrop-blur md:sticky md:top-0 md:h-dvh md:w-56 md:flex-col md:gap-1 md:border-r md:border-t-0 md:px-4 md:pt-8`}>
-          <Link href="/home" className="mb-6 hidden items-center gap-2 px-3 font-serif text-2xl md:flex"><Horong state={status.lightState} size={28} />호롱</Link>
-          <div className="grid w-full grid-cols-4 md:flex md:flex-col md:gap-1">
+      <div className="hr-app" data-theme={theme}>
+        <div className={`relative mx-auto min-h-dvh w-full max-w-[480px] ${immersive ? "" : "pb-28"}`}>{children}</div>
+        {!immersive && (
+          <nav aria-label="주요 메뉴" className="g-tab fixed inset-x-0 bottom-5 z-20 mx-auto flex h-16 w-[calc(100%-32px)] max-w-[448px] items-center rounded-full px-1.5">
             {TABS.map((t) => {
               const active = t.match.some((m) => pathname.startsWith(m));
               return (
                 <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl text-[11px] md:flex-row md:justify-start md:gap-3 md:px-3 md:text-[15px] ${active ? "font-semibold text-ivory md:bg-white/5" : "text-[#8F8AB8] hover:text-ivory"}`}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={t.d} /></svg>
+                  className={`flex h-full flex-1 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-bold text-flame" : "text-ink-3"}`}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={t.d} /></svg>
                   {t.label}
                 </Link>
               );
             })}
-          </div>
-        </nav>
-        <div className={`mx-auto w-full max-w-2xl flex-1 ${immersive ? "" : "pb-28 md:pb-10"}`}>{children}</div>
+          </nav>
+        )}
+        {toast && (
+          <Link href={toast.href} role="status" onClick={() => setToast(null)}
+            className="hr-fade-in g-solid fixed inset-x-4 top-4 z-30 mx-auto flex max-w-md items-center gap-3 rounded-[22px] px-4 py-3 text-sm">
+            <Horong state="receive" size={28} />{toast.text}
+          </Link>
+        )}
       </div>
-      {toast && (
-        <Link href={toast.href} role="status" onClick={() => setToast(null)}
-          className="hr-fade-in fixed inset-x-4 top-4 z-30 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm shadow-glow-blue">
-          <Horong state="receive" size={28} />{toast.text}
-        </Link>
-      )}
     </Ctx.Provider>
+    </ThemeCtx.Provider>
   );
 }

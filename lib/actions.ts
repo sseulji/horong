@@ -31,6 +31,8 @@ export async function signUp(formData: FormData) {
   const origin = (await headers()).get("origin") ?? "http://localhost:3000";
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nickname }, emailRedirectTo: `${origin}/auth/callback` } });
   if (error) redirect("/login?mode=signup&error=" + encodeURIComponent(error.message));
+  const style = String(formData.get("style") ?? "");
+  if (data.user && ["paper", "ebook", "both"].includes(style)) await supabase.from("profiles").update({ read_style: style }).eq("id", data.user.id);
   if (!data.session) redirect("/login?notice=" + encodeURIComponent("확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요"));
   redirect("/home");
 }
@@ -258,11 +260,11 @@ export async function publishQuestions(bookId: string, sceneIdx: number, items: 
 export async function requestFriend(formData: FormData) {
   const { supabase, user } = await requireUser();
   const nickname = String(formData.get("nickname") ?? "").trim();
-  if (!nickname) redirect("/connect?friend=empty");
+  if (!nickname) redirect("/connect?tab=friends&friend=empty");
   const { data: target } = await supabase.from("public_profiles").select("id").eq("nickname", nickname).neq("id", user.id).limit(1).maybeSingle();
-  if (!target) redirect("/connect?friend=notfound");
+  if (!target) redirect("/connect?tab=friends&friend=notfound");
   const { error } = await supabase.from("friendships").insert({ requester: user.id, addressee: target.id });
-  redirect(`/connect?friend=${error ? "exists" : "sent"}`);
+  redirect(`/connect?tab=friends&friend=${error ? "exists" : "sent"}`);
 }
 
 export async function respondFriend(id: string, accept: boolean) {
@@ -319,4 +321,59 @@ export async function saveDevice(status: { connected: boolean; brightness: numbe
   if (dev) await supabase.from("devices").update(row).eq("id", dev.id);
   else ({ data: dev } = await supabase.from("devices").insert(row).select("id").single());
   if (dev) await supabase.from("device_events").insert({ device_id: dev.id, user_id: user.id, event_type: event, payload });
+}
+
+// ------------------------------------------------------ lights · letters
+export async function sendLight(friendId: string, bookId: string | null, message: string) {
+  const { supabase, user } = await requireUser();
+  if (!uuid.safeParse(friendId).success || friendId === user.id) return { ok: false as const };
+  const { error } = await supabase.from("lights").insert({
+    sender: user.id, receiver: friendId, book_id: bookId && uuid.safeParse(bookId).success ? bookId : null, message: message.trim().slice(0, 60) || null,
+  });
+  revalidatePath("/connect");
+  return { ok: !error };
+}
+
+export async function sendLetter(friendId: string, body: string) {
+  const { supabase, user } = await requireUser();
+  const text = body.trim().slice(0, 500);
+  if (!uuid.safeParse(friendId).success || !text) return { ok: false as const };
+  const { error } = await supabase.from("letters").insert({ sender: user.id, receiver: friendId, body: text });
+  revalidatePath("/connect");
+  return { ok: !error };
+}
+
+// ----------------------------------------------------------- display
+export async function saveTheme(theme: "system" | "light" | "dark") {
+  const { supabase, user } = await requireUser();
+  if (!["system", "light", "dark"].includes(theme)) return;
+  await supabase.from("profiles").update({ theme }).eq("id", user.id);
+}
+
+export async function saveLampLight(colorTemp: number, preset: "night" | "day" | "sleep" | "custom") {
+  const { supabase, user } = await requireUser();
+  const k = Math.max(2200, Math.min(6500, Math.round(colorTemp)));
+  await supabase.from("devices").update({ color_temp: k, preset }).eq("user_id", user.id).eq("kind", "virtual");
+}
+
+export async function toggleSetting(key: "share_progress_with_friends" | "allow_chat_requests" | "light_notifications" | "reduce_motion", on: boolean) {
+  const { supabase, user } = await requireUser();
+  await supabase.from("profiles").update({ [key]: on }).eq("id", user.id);
+  revalidatePath("/settings");
+}
+
+export async function setDefaultVisibility(v: "private" | "friends" | "public") {
+  const { supabase, user } = await requireUser();
+  if (!["private", "friends", "public"].includes(v)) return;
+  await supabase.from("profiles").update({ default_visibility: v }).eq("id", user.id);
+  revalidatePath("/settings");
+}
+
+export async function updateNickname(nickname: string) {
+  const { supabase, user } = await requireUser();
+  const n = nickname.trim().slice(0, 24);
+  if (!n) return { ok: false };
+  const { error } = await supabase.from("profiles").update({ nickname: n }).eq("id", user.id);
+  revalidatePath("/settings");
+  return { ok: !error };
 }

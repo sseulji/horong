@@ -65,13 +65,13 @@ export function ChatRoom({ room, me, otherId, otherName, initial }: {
           <>
             <label className="w-full text-left text-sm">한 줄 요약
               <textarea value={summary} onChange={(e) => setSummary(e.target.value.slice(0, 500))} rows={3} placeholder="이 대화에서 남기고 싶은 생각"
-                className="mt-2 w-full resize-none rounded-2xl border border-lavender/30 bg-white/5 px-4 py-3 text-[15px] outline-none placeholder:text-[#8F8AB8]" />
+                className="mt-2 w-full resize-none rounded-2xl border border-flame/25 bg-surface-1 px-4 py-3 text-[15px] outline-none placeholder:text-ink-3" />
             </label>
             <div className="flex w-full gap-2.5">
               <button type="button" disabled={!summary.trim() || pending} onClick={() => start(async () => { await closeChat(room.id, { bookId: room.bookId, sceneIdx: room.sceneIdx, summary }); setSaved(true); })}
                 className="h-12 flex-1 rounded-full border border-lavender text-sm disabled:opacity-40">내 감상으로 저장</button>
               <button type="button" disabled={pending} onClick={() => start(async () => { await closeChat(room.id, null); setSaved(false); })}
-                className="h-12 flex-1 rounded-full border border-lavender/30 text-sm text-ink-2">저장하지 않기</button>
+                className="h-12 flex-1 rounded-full border border-flame/25 text-sm text-ink-2">저장하지 않기</button>
             </div>
           </>
         )}
@@ -90,7 +90,7 @@ export function ChatRoom({ room, me, otherId, otherName, initial }: {
           <span className="text-xs text-ink-3">{room.bookTitle} · 장면 {String(room.sceneIdx).padStart(2, "0")} {room.sceneTitle}</span>
         </div>
         <span role="timer" aria-label={`남은 시간 ${clock}`} className="rounded-full border px-3 py-1.5 text-[13px] tabular-nums"
-          style={{ borderColor: left !== null && left < 300 ? "#E0B8F2" : "rgba(169,163,239,0.35)", color: left !== null && left < 300 ? "#E0B8F2" : "#C9C4E8" }}>{clock}</span>
+          style={{ borderColor: left !== null && left < 300 ? "#7954D8" : "var(--line-c)", color: left !== null && left < 300 ? "#7954D8" : "var(--hr-ink-2)" }}>{clock}</span>
       </header>
 
       <div ref={listRef} aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4">
@@ -110,7 +110,7 @@ export function ChatRoom({ room, me, otherId, otherName, initial }: {
         {["공감해요", "위로가 돼요", "궁금해요"].map((r) => (
           <button key={r} type="button" disabled={!open} onClick={() => send(r)} className="min-h-9 rounded-full border border-pink/45 px-3 text-xs text-pink disabled:opacity-40">{r}</button>
         ))}
-        <button type="button" onClick={() => setEnded(true)} className="ml-auto min-h-9 rounded-full border border-lavender/35 px-3 text-xs text-ink-2">대화 종료</button>
+        <button type="button" onClick={() => setEnded(true)} className="ml-auto min-h-9 rounded-full border border-flame/25 px-3 text-xs text-ink-2">대화 종료</button>
       </div>
       <div className="flex gap-1.5 px-4 pb-2 text-[11px] text-ink-3">
         <button type="button" className="min-h-8 underline" onClick={() => start(async () => { const r = await reportContent("user", otherId, "채팅 중 부적절한 행동"); setNotice(r.ok ? "신고가 접수됐어요." : "신고하지 못했어요."); })}>상대 신고</button>
@@ -119,9 +119,9 @@ export function ChatRoom({ room, me, otherId, otherName, initial }: {
       <form onSubmit={(e) => { e.preventDefault(); send(draft); }} className="flex gap-2 px-4 pb-6 pt-1">
         <label className="flex flex-1"><span className="sr-only-input">메시지</span>
           <input value={draft} onChange={(e) => setDraft(e.target.value)} disabled={!open} maxLength={500} placeholder={open ? "이 장면에 대해 이야기해요" : "지금은 입력할 수 없어요"}
-            className="h-12 min-w-0 flex-1 rounded-full border border-lavender/30 bg-white/5 px-4 text-sm outline-none placeholder:text-[#8F8AB8]" />
+            className="h-12 min-w-0 flex-1 rounded-full border border-flame/25 bg-surface-1 px-4 text-sm outline-none placeholder:text-ink-3" />
         </label>
-        <button type="submit" disabled={!open || !draft.trim()} aria-label="보내기" className="inline-flex size-12 items-center justify-center rounded-full bg-flame text-white disabled:bg-track">
+        <button type="submit" disabled={!open || !draft.trim()} aria-label="보내기" className="inline-flex size-12 items-center justify-center g-btn rounded-full text-white disabled:bg-track">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
       </form>

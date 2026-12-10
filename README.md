@@ -29,6 +29,17 @@ npm run dev                     # http://localhost:3000
 
 env가 없으면 앱은 `/setup` 안내 화면을 보여줍니다. `ANTHROPIC_API_KEY`가 없으면 AI 발제문은 샘플 질문 템플릿으로 동작합니다.
 
+## Glass UI 앱 (D00–D12)
+
+디자인 캔버스 "HORONG 호롱 — UX/UI"의 07 Glass UI 페이지를 그대로 옮긴 앱 화면입니다.
+
+- 테마: `app/globals.css`의 `.hr-app` 스코프 (라이트/다크/시스템, `profiles.theme`에 저장). 랜딩 페이지는 영향 없음.
+- 탭: 오늘(/home) · 서가(/discover) · 불빛(/connect) · 내 호롱(/settings)
+- 새 화면: 책 정보 `/books/[id]`, 이북 리더 `/read/[id]/ebook` (문장 선택 → 기록)
+- 새 기능: 친구에게 불빛·편지 보내기, 독서등 색온도·프리셋 저장
+- 마이그레이션: `0007_lights_letters_theme`, `0008_notification_kinds_light_letter`, `0009_seed_public_domain_shelf`
+- 앱을 열려면 환경변수 `MARKET_TEST_MODE=off`가 필요합니다 (기본값은 마켓 테스트 랜딩 고정).
+
 ## 스택
 Next.js 15 (App Router, Server Actions) · TypeScript · Tailwind CSS v4 (`@theme` 토큰) · Supabase Auth · PostgreSQL + RLS · Supabase Realtime
 

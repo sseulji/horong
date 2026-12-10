@@ -5,9 +5,9 @@ import { SIM_PAGES } from "@/lib/sim-pages";
 
 export const metadata = { title: "구절 · 감정 기록" };
 
-export default async function RecordPage({ params, searchParams }: { params: Promise<{ bookId: string }>; searchParams: Promise<{ scene?: string }> }) {
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ bookId: string }>; searchParams: Promise<{ scene?: string; quote?: string }> }) {
   const { bookId } = await params;
-  const { scene } = await searchParams;
+  const { scene, quote } = await searchParams;
   const { supabase, user } = await requireUser();
   const [{ data: book }, { data: scenes }, { data: profile }, { data: ub }] = await Promise.all([
     supabase.from("books").select("id, title").eq("id", bookId).maybeSingle(),
@@ -26,6 +26,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       initialScene={sceneIdx}
       defaultVisibility={(profile?.default_visibility as "private" | "friends" | "public") ?? "public"}
       simPage={sim ?? null}
+      initialQuote={(quote ?? "").slice(0, 300)}
     />
   );
 }

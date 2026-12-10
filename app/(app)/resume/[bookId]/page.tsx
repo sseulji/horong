@@ -27,7 +27,7 @@ export default async function ResumePage({ params }: { params: Promise<{ bookId:
   const hasNews = (notis?.length ?? 0) > 0;
 
   return (
-    <main className="flex min-h-dvh flex-col gap-5 bg-[radial-gradient(110%_50%_at_50%_18%,#2A2560_0%,#151326_60%)] px-5 pb-8 pt-4">
+    <main className="flex min-h-dvh flex-col gap-5 px-5 pb-8 pt-4">
       <BackLink href="/home" label="홈으로" />
       <div className="flex flex-col items-center gap-3.5 text-center">
         <Horong state={hasNews ? "receive" : "idle"} size={120} />

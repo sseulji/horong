@@ -9,19 +9,20 @@ import { EMOTIONS, VISIBILITY, type Visibility } from "@/lib/constants";
 
 type Mode = "hand_sim" | "quote" | "scene";
 
-export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simPage }: {
+export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simPage, initialQuote = "" }: {
   book: { id: string; title: string };
   scenes: { idx: number; title: string }[];
   initialScene: number;
   defaultVisibility: Visibility;
   simPage: { scene: number; lines: string[] } | null;
+  initialQuote?: string;
 }) {
   const { device, status } = useDevice();
-  const [step, setStep] = useState<"passage" | "emotion" | "saved">("passage");
+  const [step, setStep] = useState<"passage" | "emotion" | "saved">(initialQuote ? "emotion" : "passage");
   const [scene, setScene] = useState(initialScene);
-  const [mode, setMode] = useState<Mode>(simPage && simPage.scene === initialScene ? "hand_sim" : "quote");
+  const [mode, setMode] = useState<Mode>(!initialQuote && simPage && simPage.scene === initialScene ? "hand_sim" : "quote");
   const [lines, setLines] = useState<number[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialQuote.slice(0, 300));
   const [emotions, setEmotions] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [vis, setVis] = useState<Visibility>(defaultVisibility);
@@ -91,7 +92,7 @@ export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simP
               setScene(n);
               setLines([]);
               if (mode === "hand_sim" && !(simPage && simPage.scene === n)) setMode("quote");
-            }} className="h-11 flex-1 rounded-xl border border-lavender/30 bg-surface-1 px-3 text-ivory">
+            }} className="h-11 flex-1 rounded-xl border border-flame/25 bg-surface-1 px-3 text-ivory">
               {scenes.map((s) => <option key={s.idx} value={s.idx}>{s.idx}. {s.title}</option>)}
             </select>
           </label>
@@ -102,13 +103,13 @@ export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simP
 
           {mode === "hand_sim" && simAvailable ? (
             <div className="flex flex-1 flex-col gap-2.5">
-              <p className="rounded-xl border border-blue/30 bg-blue/10 px-3 py-2.5 text-xs leading-relaxed text-[#C9DDFF]">손 하이라이트는 기술 검증 전 기능이에요. 지금은 책 위를 손가락으로 따라가는 동작을 줄 단위 탭으로 시뮬레이션합니다.</p>
-              <div className="flex flex-1 flex-col gap-0.5 rounded-2xl bg-ivory px-4 py-5 text-[#2A2540]">
+              <p className="rounded-xl border border-blue/30 bg-blue/10 px-3 py-2.5 text-xs leading-relaxed text-ink-2">손 하이라이트는 기술 검증 전 기능이에요. 지금은 책 위를 손가락으로 따라가는 동작을 줄 단위 탭으로 시뮬레이션합니다.</p>
+              <div className="flex flex-1 flex-col gap-0.5 rounded-2xl bg-paper px-4 py-5 text-ink border line">
                 {simPage!.lines.map((l, i) => {
                   const on = lines.includes(i);
                   return (
                     <button key={i} type="button" aria-pressed={on} onClick={() => setLines(on ? lines.filter((x) => x !== i) : [...lines, i])}
-                      className="min-h-11 rounded-md px-2 py-1.5 text-left font-serif text-[17px] leading-relaxed" style={{ background: on ? "rgba(104,100,199,0.28)" : "transparent" }}>{l}</button>
+                      className="min-h-11 rounded-md px-2 py-1.5 text-left font-serif text-[17px] leading-relaxed" style={{ background: on ? "rgba(121,84,216,0.28)" : "transparent" }}>{l}</button>
                   );
                 })}
               </div>
@@ -118,7 +119,7 @@ export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simP
               {mode === "quote" ? "책의 구절을 짧게 옮겨 주세요 (300자 이내)" : "어떤 장면이었는지 떠올려 설명해 주세요"}
               <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 300))} rows={6}
                 placeholder={mode === "quote" ? "인상 깊었던 한두 문장" : "예: 주인공이 비를 맞으며 첫 손님을 태우는 장면"}
-                className="flex-1 resize-none rounded-2xl border border-lavender/30 bg-white/5 p-4 font-serif text-[17px] leading-relaxed text-ivory outline-none placeholder:text-[#8F8AB8]" />
+                className="flex-1 resize-none rounded-2xl border border-flame/25 bg-surface-1 p-4 font-serif text-[17px] leading-relaxed text-ivory outline-none placeholder:text-ink-3" />
             </label>
           )}
           <div className="flex min-h-16 flex-col gap-1.5 rounded-2xl bg-surface-1 px-4 py-3.5">
@@ -144,7 +145,7 @@ export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simP
                   <button key={e.id} type="button" aria-pressed={on} disabled={!on && emotions.length >= 3}
                     onClick={() => setEmotions(on ? emotions.filter((x) => x !== e.id) : [...emotions, e.id])}
                     className="h-10 rounded-full border px-4 text-sm font-medium disabled:opacity-40"
-                    style={{ background: on ? "#E0B8F2" : "transparent", color: on ? "#151326" : "#F3E8E5", borderColor: on ? "#E0B8F2" : "rgba(169,163,239,0.4)" }}>
+                    style={{ background: on ? "#7954D8" : "transparent", color: on ? "#FFFFFF" : "var(--hr-ivory)", borderColor: on ? "#7954D8" : "var(--line-c)" }}>
                     {on ? "✓ " : ""}{e.label}
                   </button>
                 );
@@ -153,14 +154,14 @@ export function RecordFlow({ book, scenes, initialScene, defaultVisibility, simP
           </fieldset>
           <label className="flex flex-col gap-2 text-sm font-medium">짧은 감상 <span className="text-xs font-normal text-ink-3">선택 · {note.length}/140</span>
             <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 140))} rows={3} placeholder="한 줄이면 충분해요"
-              className="resize-none rounded-2xl border border-lavender/30 bg-white/5 px-4 py-3.5 text-[15px] font-normal text-ivory outline-none placeholder:text-[#8F8AB8]" />
+              className="resize-none rounded-2xl border border-flame/25 bg-surface-1 px-4 py-3.5 text-[15px] font-normal text-ivory outline-none placeholder:text-ink-3" />
           </label>
           <fieldset>
             <legend className="mb-2.5 text-sm font-medium">공개 범위</legend>
             <div className="grid grid-cols-3 gap-2">
               {VISIBILITY.map((v) => (
                 <button key={v.id} type="button" aria-pressed={vis === v.id} onClick={() => setVis(v.id)}
-                  className={`h-11 rounded-[14px] border text-[13px] ${vis === v.id ? "border-lavender bg-flame/35" : "border-lavender/30"}`}>{v.label}</button>
+                  className={`h-11 rounded-[14px] border text-[13px] ${vis === v.id ? "border-lavender bg-flame/35" : "border-flame/25"}`}>{v.label}</button>
               ))}
             </div>
           </fieldset>
