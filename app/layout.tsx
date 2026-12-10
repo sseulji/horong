@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { TapFeedback } from "@/components/v2/TapFeedback";
 
 // Pretendard (OFL-1.1) — 직관적이고 깔끔한 UI 서체
 const pretendard = localFont({ src: "./fonts/PretendardVariable.woff2", weight: "45 920", display: "swap", variable: "--font-pretendard" });
@@ -15,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#151326", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={pretendard.variable}>
-      <body className="min-h-dvh bg-night text-ivory">{children}</body>
+      <body className="min-h-dvh bg-night text-ivory">{children}<TapFeedback /></body>
     </html>
   );
 }
