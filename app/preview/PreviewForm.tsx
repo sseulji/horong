@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { submitPreviewWaitlist } from "@/lib/waitlist-actions";
 import styles from "./preview.module.css";
 
-export function PreviewForm() {
+export function PreviewForm({ source }: { source: string }) {
   const [state, action, pending] = useActionState(submitPreviewWaitlist, undefined);
 
   return (
     <form className={styles.form} action={action}>
+      <input name="source" type="hidden" value={source} />
       <label className={styles.emailLabel}>이름
         <input name="name" required autoComplete="name" placeholder="홍길동" maxLength={40} />
       </label>

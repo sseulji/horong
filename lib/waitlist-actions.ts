@@ -58,7 +58,7 @@ async function registerWaitlist(supabase: Awaited<ReturnType<typeof createClient
   return token;
 }
 
-const PreviewSchema = StartSchema.pick({ name: true, email: true, consent: true }).extend({
+const PreviewSchema = StartSchema.pick({ name: true, email: true, consent: true, source: true }).extend({
   interest: z.array(z.enum(["beta", "light"])).min(1).max(2),
 });
 
@@ -70,14 +70,15 @@ export async function submitPreviewWaitlist(
     name: formData.get("name"),
     email: formData.get("email"),
     consent: formData.get("consent"),
+    source: formData.get("source") ?? undefined,
     interest: formData.getAll("interest"),
   });
   if (!parsed.success) return { error: "이름, 이메일, 관심 항목과 필수 동의를 확인해 주세요." };
   if (!hasSupabase) return { error: "로컬 Supabase 설정이 없어 아직 신청을 저장할 수 없어요." };
 
-  const { name, email, interest } = parsed.data;
+  const { name, email, interest, source } = parsed.data;
   const supabase = await createClient();
-  const token = await registerWaitlist(supabase, name, email, "preview");
+  const token = await registerWaitlist(supabase, name, email, source || "landing");
   if (!token) return { error: "이메일을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
 
   const { data: entries, error: readError } = await supabase.rpc("waitlist_get", { p_token: token });
