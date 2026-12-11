@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { LAUNCH_LABEL } from "@/lib/market";
 import { PreviewForm } from "./PreviewForm";
 import { AppGallery } from "./AppGallery";
@@ -37,8 +36,6 @@ const faq = [
 ];
 
 export default function PreviewPage() {
-  if (process.env.NODE_ENV !== "development") notFound();
-
   return (
     <div className={styles.page} id="top">
       <header className={styles.header}>

@@ -5,7 +5,7 @@ import { LOCKED_PREFIXES, MARKET_TEST } from "@/lib/market";
 const PUBLIC_PATHS = ["/", "/login", "/auth", "/setup", "/join"];
 
 export async function middleware(request: NextRequest) {
-  if (process.env.NODE_ENV === "development" && request.nextUrl.pathname === "/preview") {
+  if (request.nextUrl.pathname === "/preview") {
     return NextResponse.next();
   }
 
