@@ -2,8 +2,10 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { createClient, hasSupabase } from "@/lib/supabase/server";
+import { notifyWaitlistSignup } from "@/lib/waitlist-notification";
 
 /**
  * 마켓 테스트 사전 신청 — 계정 없이 이름 + 이메일만.
@@ -55,6 +57,7 @@ async function registerWaitlist(supabase: Awaited<ReturnType<typeof createClient
   if (error || !data) return null;
   const token = String(data);
   (await cookies()).set(COOKIE, token, COOKIE_OPTS);
+  after(() => notifyWaitlistSignup(email, token));
   return token;
 }
 
