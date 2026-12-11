@@ -57,7 +57,7 @@ async function registerWaitlist(supabase: Awaited<ReturnType<typeof createClient
   if (error || !data) return null;
   const token = String(data);
   (await cookies()).set(COOKIE, token, COOKIE_OPTS);
-  after(() => notifyWaitlistSignup(email, token));
+  after(() => notifyWaitlistSignup(name, email, token));
   return token;
 }
 
