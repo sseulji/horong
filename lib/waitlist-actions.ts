@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, hasSupabase } from "@/lib/supabase/server";
 
 /**
  * 마켓 테스트 사전 신청 — 계정 없이 이름 + 이메일만.
@@ -44,10 +44,58 @@ export async function startWaitlist(_prev: { error?: string } | undefined, formD
   if (!parsed.success) return { error: "이름과 이메일, 필수 동의를 확인해 주세요." };
   const { name, email, source, want } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("waitlist_start", { p_name: name, p_email: email, p_source: source || null });
-  if (error || !data) return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
-  (await cookies()).set(COOKIE, String(data), COOKIE_OPTS);
+  if (!await registerWaitlist(supabase, name, email, source || null)) {
+    return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
   redirect(want ? `/join/choose?want=${want}` : "/join/choose");
+}
+
+async function registerWaitlist(supabase: Awaited<ReturnType<typeof createClient>>, name: string, email: string, source: string | null) {
+  const { data, error } = await supabase.rpc("waitlist_start", { p_name: name, p_email: email, p_source: source });
+  if (error || !data) return null;
+  const token = String(data);
+  (await cookies()).set(COOKIE, token, COOKIE_OPTS);
+  return token;
+}
+
+const PreviewSchema = StartSchema.pick({ name: true, email: true, consent: true }).extend({
+  interest: z.array(z.enum(["beta", "light"])).min(1).max(2),
+});
+
+export async function submitPreviewWaitlist(
+  _prev: { error: string } | undefined,
+  formData: FormData,
+): Promise<{ error: string }> {
+  const parsed = PreviewSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    consent: formData.get("consent"),
+    interest: formData.getAll("interest"),
+  });
+  if (!parsed.success) return { error: "이름, 이메일, 관심 항목과 필수 동의를 확인해 주세요." };
+  if (!hasSupabase) return { error: "로컬 Supabase 설정이 없어 아직 신청을 저장할 수 없어요." };
+
+  const { name, email, interest } = parsed.data;
+  const supabase = await createClient();
+  const token = await registerWaitlist(supabase, name, email, "preview");
+  if (!token) return { error: "이메일을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+
+  const { data: entries, error: readError } = await supabase.rpc("waitlist_get", { p_token: token });
+  const entry = (entries as WaitlistEntry[] | null)?.[0];
+  const updateError = { error: "이메일은 저장했지만 관심 항목을 저장하지 못했어요. 다시 시도해 주세요." };
+  if (readError || !entry) return updateError;
+
+  const beta = interest.includes("beta");
+  const { data, error } = await supabase.rpc("waitlist_update", {
+    p_token: token,
+    p_mode: beta ? "beta" : "notify",
+    p_read: entry.read_style,
+    p_use: interest.includes("light") ? "app_light" : "app_only",
+    p_price: entry.price_range,
+    p_devices: entry.devices,
+  });
+  if (error || !data) return updateError;
+  redirect("/join/done");
 }
 
 // ------------------------------------------------- 2단계: 참여 방식 + 설문

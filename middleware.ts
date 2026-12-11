@@ -5,6 +5,10 @@ import { LOCKED_PREFIXES, MARKET_TEST } from "@/lib/market";
 const PUBLIC_PATHS = ["/", "/login", "/auth", "/setup", "/join"];
 
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === "/preview") {
+    return NextResponse.next();
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return NextResponse.next();
