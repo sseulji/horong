@@ -15,6 +15,18 @@ export const viewport: Viewport = { themeColor: "#151326", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={pretendard.variable}>
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5V95RF5W" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+      </head>
       <body className="min-h-dvh bg-night text-ivory">{children}</body>
     </html>
   );
